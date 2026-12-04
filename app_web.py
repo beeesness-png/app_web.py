@@ -1,6 +1,6 @@
 """Application Web MIZAN v0.3 — Interface Streamlit bilingue (Arabe RTL / Français LTR)
 pour la recherche et l'analyse des chaînes de transmission (isnād) en ligne."""
-
+import zipfile
 import json
 import sqlite3
 from datetime import datetime
