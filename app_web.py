@@ -144,14 +144,19 @@ TEXTS = {
     },
 }
 
-
 def resolve_db_path():
-    """Utilise en priorité ./mizan.sqlite3 (déploiement web) sinon la base locale."""
+    """Décompresse l'archive ZIP si présente, puis utilise ./mizan.sqlite3 en priorité."""
     local_repo_db = Path("mizan.sqlite3")
+    if not local_repo_db.exists():
+        for zip_name in ("mizan.zip", "mizan (2).zip"):
+            local_zip = Path(zip_name)
+            if local_zip.exists():
+                with zipfile.ZipFile(local_zip, "r") as zf:
+                    zf.extractall(".")
+                break
     if local_repo_db.exists():
         return local_repo_db
     return default_db_path()
-
 
 def get_db():
     db_path = resolve_db_path()
