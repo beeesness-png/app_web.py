@@ -1,6 +1,6 @@
 """Application Web MIZAN v0.3 — Interface Streamlit bilingue (Arabe RTL / Français LTR)
 pour la recherche et l'analyse des chaînes de transmission (isnād) en ligne."""
-import zipfile
+
 import json
 import sqlite3
 from datetime import datetime
@@ -36,6 +36,7 @@ TEXTS = {
             "٤. معجم الرواة",
             "٥. الجرح والتعديل والأسماء",
             "٦. المرويات والمصادر",
+            "٧. دليل الاستخدام",
         ],
         "col_select": "اختر الديوان / المصدر",
         "num_input": "رقم الحديث",
@@ -98,8 +99,10 @@ TEXTS = {
             "4. Dictionnaire des rapporteurs",
             "5. Jarḥ wa Taʿdīl & Variantes",
             "6. Relations & Sources",
+            "7. Manuel d'utilisation",
         ],
         "col_select": "Recueil",
+        
         "num_input": "Numéro du hadith",
         "btn_search": "Vérifier ce numéro",
         "no_corpus": "Aucun recueil importé dans la base.",
@@ -144,19 +147,14 @@ TEXTS = {
     },
 }
 
+
 def resolve_db_path():
-    """Décompresse l'archive ZIP si présente, puis utilise ./mizan.sqlite3 en priorité."""
+    """Utilise en priorité ./mizan.sqlite3 (déploiement web) sinon la base locale."""
     local_repo_db = Path("mizan.sqlite3")
-    if not local_repo_db.exists():
-        for zip_name in ("mizan.zip", "mizan (2).zip"):
-            local_zip = Path(zip_name)
-            if local_zip.exists():
-                with zipfile.ZipFile(local_zip, "r") as zf:
-                    zf.extractall(".")
-                break
     if local_repo_db.exists():
         return local_repo_db
     return default_db_path()
+
 
 def get_db():
     db_path = resolve_db_path()
@@ -436,6 +434,60 @@ try:
                 ],
                 use_container_width=True,
                 hide_index=True,
+            )
+            # =========================================================================
+    # TAB 7 : MANUEL D'UTILISATION (BILINGUE AR / FR)
+    # =========================================================================
+    with tabs[6]:
+        if lang_choice == "ar":
+            st.markdown(
+                """
+                ### دليل استخدام منصة ميزان (MIZAN)
+
+                **١. التبديل بين اللغتين ووضع الاستخدام (القائمة الجانبية)**
+                * **لغة الواجهة :** يمكنك التبديل في أي وقت بين **العربية (RTL)** و**الفرنسية (LTR)**.
+                * **وضع التصفح العام :** متاح لجميع الباحثين للقراءة والبحث دون تعديل قاعدة البيانات.
+                * **وضع التحرير والإدارة :** مخصص للمشرف لإضافة رواة جدد (يتطلب كلمة المرور).
+
+                ---
+
+                **٢. شرح أقسام المنصة السبعة**
+                1. **المكتبة وتخريج الأحاديث :** اختر الديوان، أدخل رقم الحديث، واضغط على **بحث وعرض الحكم** للاطلاع على النص العربي، الترجمة، وأحكام العلماء والمحققين.
+                2. **فحص الأسانيد (Isnād) :** اختر إسناداً مسجلاً لتشغيل الفحص الزمني والوثائقي بين كل شيخ وتلميذ:
+                   * ✅ **متوافق زمنياً :** التواريخ تسمح باللقاء والسماع.
+                   * ❌ **غير متوافق زمنياً :** تعارض في تواريخ الولادة أو الوفاة (انقطاع محتمل).
+                   * ⚠️ **غير محدد :** نقص في بيانات الولادة أو الوفاة لأحد الطرفين.
+                3. **شجرة الطرق والمتون :** عرض جميع أسانيد الحديث الواحد ومقارنة طبقات الرواة وصيغ الأداء.
+                4. **معجم الرواة :** البحث بالاسم العربي، النقحرة اللاتينية، الكنية أو الرقم التعريفي.
+                5. **الجرح والتعديل والأسماء :** استعراض الكنى والألقاب وأقوال أئمة الجرح والتعديل مع توثيق المصادر.
+                6. **المرويات والمصادر :** فهرس السماع الموثق بين الشيوخ والتلاميذ وقائمة المراجع المعتمدة.
+                7. **دليل الاستخدام :** هذه الصفحة الإرشادية للباحثين.
+                """
+            )
+        else:
+            st.markdown(
+                """
+                ### Manuel d'utilisation de la plateforme MIZAN
+
+                **1. Langue et mode d'accès (barre latérale gauche)**
+                * **Langue d'interface :** basculez à tout moment entre **العربية (RTL)** et **Français (LTR)**.
+                * **Consultation publique :** mode par défaut en lecture seule destiné aux chercheurs.
+                * **Édition & administration :** réservé à l'administrateur pour ajouter des fiches (protégé par mot de passe).
+
+                ---
+
+                **2. Présentation des modules**
+                1. **Bibliothèque & Vérification :** sélectionnez un recueil, saisissez le numéro du hadith et cliquez sur **Vérifier ce numéro** pour afficher le texte arabe (*matn*), la traduction et les verdicts des savants.
+                2. **Analyse d'Isnād :** sélectionnez une chaîne enregistrée pour vérifier la cohérence chronologique et documentaire entre chaque maître et élève :
+                   * ✅ **Compatible :** les dates permettent la rencontre.
+                   * ❌ **Incompatible :** impossibilité chronologique (rupture probable).
+                   * ⚠️ **Indéterminé :** dates de naissance ou de décès manquantes.
+                3. **Arbre des voies (Ṭuruq) :** visualisation comparée de toutes les chaînes d'un même hadith.
+                4. **Dictionnaire des rapporteurs :** recherche par nom arabe, translittération, *kunya* ou identifiant.
+                5. **Jarḥ wa Taʿdīl & Variantes :** consultation des variantes onomastiques et des évaluations critiques sourcées.
+                6. **Relations & Sources :** registre des attestations de transmission maître → élève et bibliographie.
+                7. **Manuel d'utilisation :** ce guide intégré.
+                """
             )
 finally:
     db.close()
